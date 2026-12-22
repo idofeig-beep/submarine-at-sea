@@ -1,7 +1,7 @@
 // Submarine at sea: real-time renderer. Three.js is used only for WebGL plumbing and matrices.
 import * as THREE from 'three';
-import * as S from './shaders.js';
-import { buildBoat, buildProp, R } from './submarine.js';
+import * as S from './shaders.js?v=3';
+import { buildBoat, buildProp, R } from './submarine.js?v=3';
 
 const T = THREE, $ = s => document.querySelector(s), V3 = (x, y, z) => new T.Vector3(x, y, z), lerp = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const TEST = window.__TEST || null;
@@ -196,7 +196,7 @@ function shadowPass(dir, target, mat) {
 const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 function moveCamera(dt) {
   if (tween < 1) { tween = Math.min(1, tween + dt / 4.2); const e = ease(tween); for (const k of ['az', 'pol', 'dist', 'fov', 'follow']) cam[k] = lerp(from[k], goal[k], e); cam.tgt.lerpVectors(from.tgt, goal.tgt, e); }
-  else { const e = 1 - Math.exp(-dt * 13); for (const k of ['az', 'pol', 'dist', 'fov']) cam[k] += (goal[k] - cam[k]) * e; cam.follow = goal.follow; cam.tgt.lerp(goal.tgt, e); }
+  else { const e = 1 - Math.exp(-dt * 22); for (const k of ['az', 'pol', 'dist', 'fov']) cam[k] += (goal[k] - cam[k]) * e; cam.follow = goal.follow; cam.tgt.lerp(goal.tgt, e); }
   const drift = still ? 0 : 1, az = (cam.az + Math.sin(st.t * .045) * 2.2 * drift) * RAD, pol = cam.pol * RAD, d = cam.dist;
   camera.position.set(cam.tgt.x + Math.cos(az) * Math.cos(pol) * d, cam.tgt.y + Math.sin(pol) * d, cam.tgt.z + Math.sin(az) * Math.cos(pol) * d);
   cam.fy += (st.h[0] - cam.fy) * (1 - Math.exp(-dt * 7)); camera.position.y += cam.follow * (cam.fy + .05);
@@ -265,7 +265,7 @@ function controls() {
 let fadeTo = 1, fade = 0; const wake = () => { idle = 0; document.body.classList.remove('quiet'); };
 
 // Keeps motion smooth: reads the graphics chip's own timing and picks the sharpest scene size that leaves headroom.
-const gov = { q: null, ext: null, ms: [], wait: 30, cap: 9, frame: [] };
+const gov = { q: null, ext: null, ms: [], wait: 12, cap: 9, frame: [] };
 const med = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
 function timed(fn) {
   if (gov.ext === null) gov.ext = gl.getExtension('EXT_disjoint_timer_query_webgl2') || false;
@@ -274,12 +274,12 @@ function timed(fn) {
   gov.q = gl.createQuery(); gl.beginQuery(gov.ext.TIME_ELAPSED_EXT, gov.q); try { fn(); } finally { gl.endQuery(gov.ext.TIME_ELAPSED_EXT); }
 }
 function tune(ms) {
-  if (ms > 500) return; if (gov.wait-- > 0) { gov.ms.length = gov.frame.length = 0; return; } gov.frame.push(ms); if (gov.frame.length < 40) return;
+  if (ms > 500) return; if (gov.wait-- > 0) { gov.ms.length = gov.frame.length = 0; return; } gov.frame.push(ms); if (gov.frame.length < (gov.seen ? 40 : 18)) return; gov.seen = 1;
   const f = med(gov.frame), g = gov.ms.length > 5 ? med(gov.ms) : 0; gov.frame.length = gov.ms.length = 0;
   const top = Math.min(devicePixelRatio || 1, 1.5, gov.cap), old = scale; let k = 1;
   if (f > 19.5) k = clamp(Math.sqrt(14 / Math.max(g, f * .9)), .72, .93);        // missing frames: step down
   else if (g > 14) k = clamp(Math.sqrt(12 / g), .8, .96);
-  else if (scale < top && (g ? g < 8.5 : f < 17.5)) k = g ? clamp(Math.sqrt(11 / Math.max(g, 1)), 1.05, 1.3) : 1.1;
+  else if (scale < top && (g ? g < 8.5 : f < 17.5)) k = g ? clamp(Math.sqrt(11 / Math.max(g, 1)), 1.05, g < 4 ? 2.4 : 1.3) : 1.1;
   if (k < 1 && gov.rose) gov.cap = gov.rose; gov.rose = 0;
   scale = clamp(scale * k, .5, Math.max(.5, top)); const wasLite = lite; if (scale <= .5 && k < 1 && f > 24) lite = true;
   if (Math.abs(scale - old) > .03 || lite !== wasLite) { if (scale > old) gov.rose = old; if (lite !== wasLite) W = 0; resize(); gov.wait = 20; } else scale = old;
