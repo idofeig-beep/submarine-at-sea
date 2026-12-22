@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Submarine at sea</title>
+<meta name="claude:search" content="A realistic real-time 3D submarine in a moving ocean, shown full screen. The viewer orbits and zooms freely above and below the water, jumps between five camera views, and switches between golden hour, midday and storm light. Photographic skies, simulated waves, foam wake, underwater light rays. Also: naval sub, ocean simulation, WebGL water demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#070b0f;color:#fff;font:500 15px/1.4 Barlow,system-ui,sans-serif;overflow:hidden}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view:active{cursor:grabbing}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#070b0f;padding:24px;text-align:center;transition:opacity 1.2s}
+#bar{width:180px;height:2px;background:#ffffff26}#bar i{display:block;height:100%;width:0;background:#fff}
+.fail #bar{display:none}
+.ready #load{opacity:0;pointer-events:none}
+nav{position:fixed;left:0;right:0;bottom:0;padding:48px 16px 18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;background:linear-gradient(#0000,#0008);opacity:0;transition:opacity .7s;pointer-events:none}
+.ready nav{opacity:1}
+.ready.quiet nav:not(:focus-within){opacity:0}
+nav div{display:flex;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+button{font:inherit;color:#ffffffb8;background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;position:relative;text-shadow:0 1px 6px #000a}
+button:hover{color:#fff}
+button[aria-pressed=true]{color:#fff;font-weight:600}
+button[aria-pressed=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:2px;background:#fff}
+button:focus-visible,#view:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+@media(max-width:600px){nav{gap:0 8px;padding-inline:4px}button{padding:0 9px;font-size:14px}button[aria-pressed=true]::after{left:9px;right:9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A nuclear submarine moving through the ocean in 3D. Drag to look around, scroll or pinch to zoom, or use the arrow, plus and minus keys."></canvas>
+<nav aria-label="Scene controls">
+  <div role="group" aria-label="Camera view">
+    <button data-view="waterline">Waterline</button><button data-view="surface">Surface</button><button data-view="aerial">From above</button><button data-view="below">Dive</button><button data-view="stern">Propeller</button>
+  </div>
+  <div role="group" aria-label="Light and weather">
+    <button data-light="golden">Golden hour</button><button data-light="day">Midday</button><button data-light="storm">Storm</button><button id="full">Full screen</button>
+  </div>
+</nav>
+<div id="load"><div id="status" role="status">Loading the sky</div><div id="bar"><i></i></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
